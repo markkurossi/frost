@@ -891,7 +891,8 @@ func TestEncoding_SignatureShare_InvalidIdentifier(t *testing.T) {
 }
 
 func TestEncoding_SignatureShare_InvalidShare(t *testing.T) {
-	expectedErrorPrefix := "failed to decode SignatureShare: scalar Decode: invalid scalar encoding"
+	expectedErrorPrefix := "failed to decode SignatureShare: scalar Decode:"
+	expectedErrorSuffix := "invalid scalar encoding"
 	message := []byte("message")
 
 	testAll(t, func(t *testing.T, test *tableTest) {
@@ -912,8 +913,8 @@ func TestEncoding_SignatureShare_InvalidShare(t *testing.T) {
 		slices.Replace(encoded, 3, 3+test.Group().ScalarLength(), debugec.BadScalarHigh(test.Group())...)
 
 		decoded := new(frost.SignatureShare)
-		if err := decoded.Decode(encoded); err == nil || !strings.HasPrefix(err.Error(), expectedErrorPrefix) {
-			t.Fatalf("expected %q, got %q", expectedErrorPrefix, err)
+		if err := decoded.Decode(encoded); err == nil || !strings.HasPrefix(err.Error(), expectedErrorPrefix) || !strings.HasSuffix(err.Error(), expectedErrorSuffix) {
+			t.Fatalf("expected %q ... %q, got %q", expectedErrorPrefix, expectedErrorSuffix, err)
 		}
 	})
 }
